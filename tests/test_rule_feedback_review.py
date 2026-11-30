@@ -101,6 +101,17 @@ def test_wrong_repository_and_unbound_area_fail_closed(tmp_path):
     assert "area_not_current" in result["findings"]
 
 
+def test_partial_source_packet_is_blocked_before_git_or_map_review(tmp_path):
+    root, _, candidate, _ = repository(tmp_path)
+    candidate_row = candidate["candidates"][0]
+    candidate_row["source_packet_partial"] = True
+    candidate_row["source_packet_error_count"] = 1
+    result = review.review_candidate(candidate_row, root,
+                                     spec_uri="spec://deploy", area="area:deploy")
+    assert result["status"] == "blocked"
+    assert "candidate_source_packet_partial" in result["findings"]
+
+
 def test_stale_historical_hash_and_dirty_worktree_are_rejected(tmp_path):
     root, rule, candidate, _ = repository(tmp_path)
     wrong = dict(candidate["candidates"][0])
