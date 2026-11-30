@@ -173,6 +173,14 @@ def _index_entry(root, path):
     return {"mode": mode, "oid": oid}
 
 
+def _git_state_unchanged(root, expected_head, path, expected_tree_entry, expected_index_entry):
+    current_head = read_git(root, "rev-parse", "HEAD").decode().strip()
+    if current_head != expected_head:
+        return False
+    return (_tree_entry(root, current_head, path) == expected_tree_entry
+            and _index_entry(root, path) == expected_index_entry)
+
+
 def _map_binding(root, spec_uri, area, rule_path):
     if not isinstance(spec_uri, str) or not spec_uri.startswith("spec://") or len(spec_uri) > 256:
         return False, "spec_uri_invalid", None
@@ -291,6 +299,8 @@ def review_candidate(candidate, repo_root, *, spec_uri, area, new_content=None):
         graph_after = map_v0.build_graph(root)
         if graph_after["source_fingerprint"] != map_fingerprint:
             return fail("stale", "map_sources_changed_during_review")
+        if not _git_state_unchanged(root, head, path, current, index):
+            return fail("stale", "git_head_or_index_changed_during_review")
         result.update(
             status="matched",
             source_binding={
@@ -316,6 +326,8 @@ def review_candidate(candidate, repo_root, *, spec_uri, area, new_content=None):
             graph_final = map_v0.build_graph(root)
             if graph_final["source_fingerprint"] != map_fingerprint:
                 return fail("stale", "map_sources_changed_during_proposal")
+            if not _git_state_unchanged(root, head, path, current, index):
+                return fail("stale", "git_head_or_index_changed_during_proposal")
             result["proposal"] = {**proposal, "applied": False}
         result["findings"].append("source_and_area_binding_verified; human_review_still_required")
         return result
