@@ -197,18 +197,21 @@ def _map_binding(root, spec_uri, area, rule_path):
     if not isinstance(area_record, dict) or area_record.get("state") != "current":
         return False, "area_not_current", graph["source_fingerprint"]
     rule_uri = "code://" + rule_path
-    if rule_uri not in nodes:
+    rule_node_ids = {rule_uri} | {
+        node_id for node_id in nodes if isinstance(node_id, str) and node_id.startswith(rule_uri + "#")
+    }
+    if not (rule_node_ids & set(nodes)):
         return False, "rule_source_not_in_map", graph["source_fingerprint"]
     anchors = area_record.get("anchors") if isinstance(area_record.get("anchors"), list) else []
     resolved_anchors = {row.get("resolved") for row in anchors if isinstance(row, dict)}
     relations = [
         edge for edge in graph["edges"]
-        if edge.get("from") == spec_uri and edge.get("to") == rule_uri
+        if edge.get("from") == spec_uri and edge.get("to") in rule_node_ids
         and edge.get("provenance") == "asserted"
         and edge.get("scope") in (None, area)
     ]
     if not relations or not (any(edge.get("scope") == area for edge in relations)
-                             or rule_uri in resolved_anchors):
+                             or bool(rule_node_ids & resolved_anchors)):
         return False, "rule_not_asserted_for_spec_area", graph["source_fingerprint"]
     return True, None, graph["source_fingerprint"]
 
