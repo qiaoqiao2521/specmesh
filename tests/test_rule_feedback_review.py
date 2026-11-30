@@ -175,7 +175,7 @@ def test_candidate_contract_rejects_duplicate_sessions_and_causal_claims():
     candidate = {
         "status": "needs_review", "source_packet_partial": False,
         "source_packet_error_count": 0, "rule_identity_verification": "unverified_claim",
-        "promotion": {"patch_application": False},
+        "promotion": {"status": "blocked_pending_review", "patch_application": False},
         "hypotheses": {"root_cause": "unknown", "causal_attribution": "not_established"},
         "regression": {"status": "not_run"},
         "independent_incident_count": 2,
