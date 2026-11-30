@@ -66,8 +66,12 @@ def _candidate_incidents(candidate):
     if not isinstance(promotion, dict) or promotion.get("patch_application") is not False:
         raise ValueError("candidate_patch_authority_invalid")
     hypotheses = candidate.get("hypotheses")
-    if not isinstance(hypotheses, dict) or hypotheses.get("causal_attribution") != "not_established":
+    if (not isinstance(hypotheses, dict) or hypotheses.get("causal_attribution") != "not_established"
+            or hypotheses.get("root_cause") != "unknown"):
         raise ValueError("candidate_causality_contract_invalid")
+    regression = candidate.get("regression")
+    if not isinstance(regression, dict) or regression.get("status") != "not_run":
+        raise ValueError("candidate_regression_state_invalid")
     rows = candidate.get("incidents")
     if not isinstance(rows, list) or not 2 <= len(rows) <= 50:
         raise ValueError("candidate_incident_count_invalid")
@@ -79,18 +83,28 @@ def _candidate_incidents(candidate):
         if not isinstance(session, str) or not session or session in sessions:
             raise ValueError("candidate_independent_sessions_invalid")
         sessions.add(session)
+        store_ids = row.get("store_ids")
         if (not isinstance(row.get("source"), str) or not row["source"]
                 or not isinstance(row.get("index_revision"), str) or not row["index_revision"]
                 or type(row.get("request_anchor")) is not int or row["request_anchor"] < 0
+                or not isinstance(store_ids, list) or not store_ids
+                or any(not isinstance(value, str) or not value for value in store_ids)
                 or not isinstance(row.get("evidence"), list) or not row["evidence"]):
             raise ValueError("candidate_incident_evidence_incomplete")
+        request_anchor_seen = False
         for evidence in row["evidence"]:
             if (not isinstance(evidence, dict) or evidence.get("kind") != "message"
                     or type(evidence.get("message_index")) is not int
                     or evidence["message_index"] < 0
-                    or not all(isinstance(evidence.get(key), str) and evidence[key]
-                               for key in ("source", "store_id", "session_id", "index_revision"))):
+                    or evidence.get("source") != row["source"]
+                    or evidence.get("session_id") != session
+                    or evidence.get("index_revision") != row["index_revision"]
+                    or evidence.get("store_id") not in store_ids):
                 raise ValueError("candidate_message_locator_invalid")
+            if evidence["message_index"] == row["request_anchor"]:
+                request_anchor_seen = True
+        if not request_anchor_seen:
+            raise ValueError("candidate_request_anchor_evidence_missing")
     if candidate.get("independent_incident_count") != len(sessions):
         raise ValueError("candidate_independent_count_mismatch")
     return rows
@@ -262,7 +276,8 @@ def review_candidate(candidate, repo_root, *, spec_uri, area, new_content=None):
         with DocumentSnapshot(root) as snapshot:
             working_bytes = snapshot.read(path)
             observation = snapshot.files[path]
-            if observation is None or observation.git_mode not in ("100644", "100755"):
+            if (observation is None or observation.git_mode not in ("100644", "100755")
+                    or observation.git_mode != current["mode"]):
                 return fail("blocked", "rule_source_workspace_not_regular_file")
             snapshot.verify()
         working_hash = hashlib.sha256(working_bytes).hexdigest()

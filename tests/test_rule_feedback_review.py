@@ -66,6 +66,7 @@ def repository(tmp_path):
                                "store_id": "b", "session_id": "s2", "index_revision": "i2"}]},
             ],
             "hypotheses": {"root_cause": "unknown", "causal_attribution": "not_established"},
+            "regression": {"status": "not_run", "target_scenarios": []},
             "promotion": {"status": "blocked_pending_review", "patch_application": False},
         }],
     }
@@ -117,13 +118,14 @@ def test_candidate_contract_rejects_duplicate_sessions_and_causal_claims():
     candidate = {
         "status": "needs_review", "rule_identity_verification": "unverified_claim",
         "promotion": {"patch_application": False},
-        "hypotheses": {"causal_attribution": "not_established"},
+        "hypotheses": {"root_cause": "unknown", "causal_attribution": "not_established"},
+        "regression": {"status": "not_run"},
         "independent_incident_count": 2,
         "incidents": [
-            {"source": "codex", "session_id": "same", "index_revision": "one",
+            {"source": "codex", "session_id": "same", "store_ids": ["x"], "index_revision": "one",
              "request_anchor": 0, "evidence": [{"kind": "message", "message_index": 0,
              "source": "codex", "store_id": "x", "session_id": "same", "index_revision": "one"}]},
-            {"source": "codex", "session_id": "same", "index_revision": "two",
+            {"source": "codex", "session_id": "same", "store_ids": ["y"], "index_revision": "two",
              "request_anchor": 0, "evidence": [{"kind": "message", "message_index": 0,
              "source": "codex", "store_id": "y", "session_id": "same", "index_revision": "two"}]},
         ],
