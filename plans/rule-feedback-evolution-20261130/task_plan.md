@@ -16,8 +16,8 @@
 
 本轮实际实施头（2026-11-30；不是验收结论）：
 
-- AgentTraceMesh `main`: `b7cdae0c5646774e6321accdd0a5f1ad221ba77c`。
-- SpecMesh `main`: `cd68d07e58480d6e57872cda608d3f3e58214c4f`。
+- AgentTraceMesh `main`: `cf048d67be31fcdfb6e95d7ac6fe202c96aaff7d`.
+- SpecMesh `main`: `e0f24604e84330e3c8b15cdcf0e9fd5881dd9fab`.
 - ControlMesh 未修改。
 
 开始实现前必须重新读取三个仓库的当前 main 和相关文件，不得把以上基线当成未来实现时的最新版本。
