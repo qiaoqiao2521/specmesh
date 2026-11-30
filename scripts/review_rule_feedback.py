@@ -230,7 +230,7 @@ def review_candidate(candidate, repo_root, *, spec_uri, area, new_content=None):
         return result
 
     try:
-        if not isinstance(candidate, dict) or candidate.get("schema_version") != SCHEMA:
+        if not isinstance(candidate, dict) or candidate.get("schema_version", SCHEMA) != SCHEMA:
             return fail("blocked", "candidate_schema_invalid")
         identity = candidate.get("rule_identity")
         if not isinstance(identity, dict):
