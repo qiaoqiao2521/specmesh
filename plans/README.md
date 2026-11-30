@@ -1,6 +1,6 @@
 # Work index
 
-2026-11-30 当前用户授权（仅规划，尚未开始实现）：[证据驱动的规则演化](rule-feedback-evolution-20261130/task_plan.md)；[源码调查与设计依据](rule-feedback-evolution-20261130/findings.md)；[当前进度](rule-feedback-evolution-20261130/progress.md)。目标是关联 TraceMesh 真实使用/失败证据与 SpecMesh 当前规则来源，生成可审查修订候选；不新增 Mesh、数据库、常驻服务或强制 Hook。
+2026-11-30 当前用户授权（实施中，Phase 1 待测试验收）：[证据驱动的规则演化](rule-feedback-evolution-20261130/task_plan.md)；[源码调查与设计依据](rule-feedback-evolution-20261130/findings.md)；[实施进度与未验证项](rule-feedback-evolution-20261130/progress.md)。AgentTraceMesh 已推送 Skill marker 与问题案例关联改造；尚无对应 CI/check-run，不得标记 Phase 1 完成。目标是关联 TraceMesh 真实使用/失败证据与 SpecMesh 当前规则来源，生成可审查修订候选；不新增 Mesh、数据库、常驻服务或强制 Hook。
 
 本轮用户授权：[按需上下文缺口恢复同步](context-gap-20261126/task_plan.md)；[验证与交付状态](context-gap-20261126/progress.md)。规范与既有检索链路同步，独立运行时不增加 TraceMesh 依赖。
 
