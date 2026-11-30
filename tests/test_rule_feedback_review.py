@@ -30,8 +30,8 @@ def repository(tmp_path):
     (root / ".specmesh" / "memory").mkdir(parents=True)
     (root / ".specmesh" / "memory" / "core.md").write_text(
         "# Core\n\n"
-        "- relation: governs | from: \`spec://deploy\` | "
-        "to: \`code://.agents/skills/deploy-check/SKILL.md\` | "
+        "- relation: governs | from: `spec://deploy` | "
+        "to: `code://.agents/skills/deploy-check/SKILL.md` | "
         "provenance: asserted | scope: area:deploy\n", encoding="utf-8")
     (root / ".specmesh" / "repo-areas.v0.yaml").write_text(
         "areas:\n"
