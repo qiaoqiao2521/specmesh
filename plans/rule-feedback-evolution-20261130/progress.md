@@ -2,37 +2,59 @@
 
 ## Current
 
-Phase 1 implementation is pushed to AgentTraceMesh `main`, but remains **in progress / not yet verified**. The implementation now preserves recorded Skill markers in problem-compression cases and links a marker to a tool attempt only when both belong to the same tool-use message. No later phase has started.
+Phase 0–3 的实现已分别推送至 AgentTraceMesh 与 SpecMesh 的 `main`。当前状态为 **source delivered / tests not yet executed / not accepted**。用户要求最后统一验收，因此本轮连续推进了候选生成与来源审查，没有在中间阶段停下来请求验收。
 
-Current AgentTraceMesh main: `0515d925cd7fd92750d398061b1d17083fee290c`.
+- AgentTraceMesh `main`: `b7cdae0c5646774e6321accdd0a5f1ad221ba77c`
+- SpecMesh `main`: `cd68d07e58480d6e57872cda608d3f3e58214c4f`
+- ControlMesh/T3 未修改。
 
 ## Done
 
-- Completed the initial read-only review of SpecMesh, AgentTraceMesh, ControlMesh/T3 and the relevant Cursor plugins.
-- Confirmed the missing link: Skill markers were indexed, but the problem-compression projection discarded them.
-- Updated AgentTraceMesh `history_core/markers.py` with bounded exact-message filtering for marker reads.
-- Updated `history_core/problem_compression.py` to preserve safe marker fields and source locators in `trace_events`, link same-message Skill tool events to attempts, and expose `trace_marker_coverage`.
-- Kept two different relationships explicit: `same_tool_message` and `same_problem_segment_context`. Neither establishes causality; `effect_assessment` remains `not_performed`.
-- Updated problem-case reference validation and Markdown rendering; added synthetic tests for event retention, attempt links, redaction, page boundaries and non-causal interpretation.
-- Updated AgentTraceMesh documentation for the new evidence fields.
-- Pushed the implementation directly to AgentTraceMesh main in four commits: `fe72d932d7db10710830a1b4147073dbc1b83be6`, `7357157b2ae2014bb6ceea38ed6c7b26276c3c82`, `86f23d9eb1b9d5ca00656c05bf12427a3eeeeed6`, `0515d925cd7fd92750d398061b1d17083fee290c`.
+### Phase 1 — TraceMesh evidence linkage
 
-## Not done
+- 问题压缩结果保留 Skill/output-style 标记、原始定位和安全白名单字段。
+- Skill 标记只有在同一工具调用消息时才链接到 attempt；同一问题段出现的声明只保留为上下文关联。
+- 两种关联都不证明因果或效果；未观察到 marker 不证明未使用。
+- 扩展显式 Assistant 声明格式，可记录 repository、相对 path、完整 git revision、content SHA-256 和可选 blob SHA。它们仍标记为 `unverified_claim`，不冒充独立核验。
+- 更新 problem-case Markdown、引用检查和文档；新增身份完整性、脱敏、分页、非因果关联测试。
 
-- The new tests have **not been executed** in this session.
-- GitHub reports no Actions run or check-runs associated with the implementation commits. The repository's `Regression checks` workflow is configured for pushes to main, but no successful run is visible; CI must not be described as passed.
-- No real private transcript/history was read; no claim is made that a user's historical Skill failures have been identified.
-- No historical rule hash is fabricated when the original event did not record one.
-- Phase 2 cross-session recurrence, Phase 3 SpecMesh candidate review and Phase 4 promotion have not started.
-- No SpecMesh normative text, template, machine interface, runtime release, ControlMesh/T3 code or user-machine installation was changed.
+### Phase 2 — Cross-session recurrence
+
+- 新增只读 `python -m history_core cases feedback`，复用现有本地 problem-case 目录，不新建数据库或扫描 transcript。
+- 仅对完整规则身份声明、非 partial 案例和明确摩擦证据进行聚合。
+- 要求至少两个独立 session；不同 revision/content hash 不混组；采用确定性的混合英文 token / 中文 bigram Jaccard 完全链接聚类。
+- 同一 session/request anchor 的重复录制副本（包括跨 provider 副本）合并；同一锚点出现冲突请求指纹时整体排除。
+- 输出 `history.rule-feedback.v1`，候选状态固定 `needs_review`，根因 unknown、因果 not_established、回归 not_run、补丁权限 false。
+- 如果案例目录有读取错误，候选携带 partial 标记，不能进入 SpecMesh 来源审查。
+
+### Phase 3 — SpecMesh source-bound review
+
+- 新增 `scripts/review_rule_feedback.py` 与 `specmesh.rule-feedback-review.v1` 输出。
+- 核对 GitHub origin、完整历史 commit、历史文件 blob、历史 SHA-256、当前 HEAD、index 与工作区字节。
+- 复用现有 Map v0 / Area Overlay，要求精确 spec→rule 文件的 asserted 关系和 current area。
+- 使用 DocumentSnapshot 检查工作区文件；拒绝路径越界、生成目录、未跟踪文件、软链接、脏 index、过期内容、缺失/歧义 area 和 partial candidate。
+- 可选调用既有 `SpecMeshService.propose_update()` 生成统一 diff，返回 `applied=false`；没有任何文件被写入。
+- 新增合成 Git 仓库测试，覆盖成功预览、仓库错配、area 未绑定、历史 hash 过期、工作区脏文件和重复 session。
+
+## Not done / acceptance boundary
+
+- **所有新增测试尚未执行**。本会话无法取得可运行的本地仓库副本；远端 GitHub 当前也没有显示对应实现提交的 Actions/check-run 结果。不得将测试或 CI 描述为通过。
+- 未读取私人 transcript、私人问题案例目录或用户本机 Skill 文件；没有发现或断言用户真实历史中的具体失败。
+- 未实际产生真实用户的跨会话候选；当前候选能力只在有显式完整身份声明时才会触发。
+- 未执行真实规则回归；未调用模型做语义归因。
+- 未调用 `propose_update()` 生成真实项目补丁；没有修改任何规则文件、SPEC、模板、DECISIONS、runtime 或发行版本。
+- ControlMesh/T3、DSH Companion Memory 和用户机器均未修改。
 
 ## Next
 
-1. Run `TZ=UTC python -m pytest -q tests` on the current AgentTraceMesh main with Python 3.11 and 3.12, matching the repository workflow.
-2. Run the remaining workflow checks: `python scripts/verify_release.py --report work/release-smoke.json`, frontend tests and the optional memory-plugin checks.
-3. Fix any failures without lowering test standards; obtain an actual CI/test result before marking Phase 1 complete.
-4. Only after Phase 1 passes, design and test independent cross-session recurrence. Do not begin SpecMesh rule-patch generation yet.
+1. 在 AgentTraceMesh 上运行 `TZ=UTC python -m pytest -q tests`（Python 3.11 与 3.12），再运行原有 release smoke、frontend 和 memory-plugin 检查。
+2. 在 SpecMesh 上运行完整 pytest，重点检查 `test_rule_feedback_review.py`、Map/Area、DocumentSnapshot 和 `SpecMeshService.propose_update()` 的兼容性。
+3. 修复失败而不降低测试标准；确认实际 CI/check-run 后，再做合成跨仓端到端对拍。
+4. 最终统一验收时分别报告源码、测试、CI、真实历史覆盖和规则写回状态。只有用户明确接受候选并授权目标文件写回，才进行最后的规则修订。
 
-## Acceptance boundary
+## Safety invariants
 
-The code is source-delivered, not test-accepted. A marker event proves only that the indexed recording contains that marker; an attempt link proves only that both refer to the same recorded tool-use message. Same-problem-segment co-occurrence does not prove a Skill caused a failure. Missing markers do not prove a Skill was not used. Source delivery, tests, CI, private-history effectiveness and user-machine installation remain separate acceptance claims.
+- 历史版本缺失时永远 unknown；绝不拿当前文件哈希补写历史。
+- Agent 声明的规则身份必须经 SpecMesh 独立核验。
+- 规则与失败共现不证明因果；重复候选不等于规则缺陷。
+- TraceMesh 只生成候选；SpecMesh 只验证来源并生成 diff；本轮没有自动应用补丁。

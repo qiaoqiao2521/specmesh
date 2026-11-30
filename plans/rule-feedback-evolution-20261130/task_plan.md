@@ -14,6 +14,12 @@
 - AgentTraceMesh `main`: `8492494b4b43b89bbc122d3ce3272ea70caf0da1`。
 - ControlMesh `main`: `667f24607d0b64743cfe82e990a9ede7713545e2`；默认执行主体为 T3 Code。
 
+本轮实际实施头（2026-11-30；不是验收结论）：
+
+- AgentTraceMesh `main`: `b7cdae0c5646774e6321accdd0a5f1ad221ba77c`。
+- SpecMesh `main`: `cd68d07e58480d6e57872cda608d3f3e58214c4f`。
+- ControlMesh 未修改。
+
 开始实现前必须重新读取三个仓库的当前 main 和相关文件，不得把以上基线当成未来实现时的最新版本。
 
 ## Responsibility boundaries
@@ -113,30 +119,30 @@ SpecMesh 侧优先复用现有实现：
 - [x] 阅读 SpecMesh 规范、当前检索合同、Map/Area 与机器端口边界。
 - [x] 阅读 TraceMesh marker、problem compression、case store 和 memory plugin 边界。
 - [x] 阅读 ControlMesh 当前 T3 主体定位及 Cursor 插件实现，形成 adopt/adapt/reject 结论。
-- [ ] 固定最小候选数据合同、证据等级和负向场景；实现前复核三个仓库的最新 main。
+- [x] 固定最小候选数据合同、证据等级和负向场景；实现前复核三个仓库的最新 main。
 
 ### Phase 1 — TraceMesh evidence linkage
 
-- [ ] 让问题压缩结果保留必要的 trace marker 白名单字段和原生定位，不泄露原始私密上下文。
-- [ ] 将 Skill/规则使用事件与同一问题段中的工具调用、失败结果、用户纠正建立可追溯关联；不把时间邻近提升为因果。
-- [ ] 记录当时可观察到的规则路径、revision/hash；缺失时保持 unknown。
-- [ ] 复用现有 problem-case 保存/保护机制，输出可展开的 rule-feedback candidate。
-- [ ] 为不同规则版本、缺失 call ID、部分采集、重复录制和分叉副本增加负向测试。
+- [x] 让问题压缩结果保留必要的 trace marker 白名单字段和原生定位，不泄露原始私密上下文。
+- [x] 将 Skill/规则使用事件与同一问题段中的工具调用、失败结果、用户纠正建立可追溯关联；不把时间邻近提升为因果。
+- [x] 记录当时可观察到的规则路径、revision/hash；缺失时保持 unknown，身份声明仍标记为 unverified。
+- [x] 复用现有 problem-case 保存/保护机制，输出可展开的 rule-feedback candidate。
+- [x] 为不同规则版本、缺失 call ID、部分采集、重复录制和分叉副本增加负向测试（测试已写，尚未执行）。
 
 ### Phase 2 — Cross-session recurrence
 
-- [ ] 复用现有案例召回/索引，按精确规则身份聚合独立 incident。
-- [ ] 只生成候选，不自动判定根因；区分环境、实现、输入和规则问题。
-- [ ] 输出证据覆盖、重复计数、未知项和候选触发理由。
-- [ ] 验证同一事件的重复录制不会虚增独立 incident。
+- [x] 复用现有本地 problem-case 文件，按 repository/path/revision/content hash 聚合独立 incident。
+- [x] 只生成 `needs_review` 候选，不自动判定根因；相似度为确定性词元/中文 bigram 启发式。
+- [x] 输出证据覆盖、重复计数、未知项和候选触发理由；部分源包会阻止后续审查。
+- [x] 合并同一 session/request anchor 的重复录制（含跨 provider 副本），冲突副本整体排除。
 
 ### Phase 3 — SpecMesh source-bound review
 
-- [ ] 定义最小、可版本化的可选 candidate contract，并说明与 TraceMesh 原生 case 的映射。
-- [ ] 基于现有 Map/area 与 DocumentSnapshot 校验仓库、路径、revision、hash 和规则锚点。
-- [ ] 对 stale/unbound/ambiguous/partial 候选 fail-closed。
-- [ ] 基于现有 `propose_update()` 生成 review-only diff；不自动应用补丁。
-- [ ] 只在现有能力不足且有测试证明时新增最小源码 CLI，不改已发行 runtime API。
+- [x] 定义 `history.rule-feedback.v1` 到 SpecMesh source-review 的可版本化映射。
+- [x] 基于现有 Map/area、Git plumbing 和 DocumentSnapshot 校验仓库、路径、历史 revision、SHA-256 和规则锚点。
+- [x] 对 stale/unbound/ambiguous/partial、未跟踪、软链接、生成文件和身份冲突 fail-closed。
+- [x] 基于现有 `SpecMeshService.propose_update()` 生成 review-only diff；不自动应用补丁。
+- [x] 新增可选 `scripts/review_rule_feedback.py`；未修改已发行 runtime API。
 
 ### Phase 4 — Regression and reviewed promotion
 
@@ -149,6 +155,10 @@ SpecMesh 侧优先复用现有实现：
 ### Deferred — Optional host triggers
 
 仅当 Phase 1–4 证明显式调用无法覆盖一个真实、重复的工作流缺口时，再单独评估宿主 Hook。Hook 只处理可由事件输入确定的轻量提醒/采集；语义归因、修订决策和知识晋级仍由 Agent/人工完成。不得照搬强制 Stop Hook、周期性模型调用或全局后台服务。
+
+## Implementation status note
+
+Phase 0–3 的勾选表示源码、合同和合成测试已写入仓库，不代表测试或 CI 已通过。Phase 4 的完整回归、审查与晋级仍未验收；所有候选仍禁止自动写回。
 
 ## Acceptance criteria
 
