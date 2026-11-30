@@ -236,8 +236,9 @@ def review_candidate(candidate, repo_root, *, spec_uri, area, new_content=None):
             return fail("blocked", "rule_identity_claim_contract_invalid")
         _candidate_incidents(candidate)
 
-        service = SpecMeshService([repo_root])
-        root = service._root(repo_root)
+        root_arg = Path(repo_root).resolve(strict=True)
+        service = SpecMeshService([root_arg])
+        root = service._root(root_arg)
         actual_root = Path(os.fsdecode(read_git(root, "rev-parse", "--show-toplevel")).strip()).resolve()
         if actual_root != root:
             return fail("blocked", "repository_root_mismatch")
