@@ -126,6 +126,51 @@ def test_stale_historical_hash_and_dirty_worktree_are_rejected(tmp_path):
     assert "working_rule_content_changed" in result["findings"]
 
 
+def test_untracked_and_traversal_rule_paths_fail_closed(tmp_path):
+    root, _, candidate, _ = repository(tmp_path)
+    untracked = root / "extra" / "SKILL.md"
+    untracked.parent.mkdir()
+    untracked.write_text("# Untracked\n", encoding="utf-8")
+    wrong = dict(candidate["candidates"][0])
+    wrong["rule_identity"] = dict(
+        wrong["rule_identity"], path="extra/SKILL.md",
+        content_hash=hashlib.sha256(untracked.read_bytes()).hexdigest())
+    result = review.review_candidate(wrong, root, spec_uri="spec://deploy", area="area:deploy")
+    assert result["status"] == "stale"
+    traversal = dict(candidate["candidates"][0])
+    traversal["rule_identity"] = dict(traversal["rule_identity"], path="../SKILL.md")
+    result = review.review_candidate(traversal, root, spec_uri="spec://deploy", area="area:deploy")
+    assert result["status"] == "blocked"
+    assert "rule_identity_invalid" in result["findings"]
+
+
+def test_symlink_rule_source_is_rejected(tmp_path):
+    root, rule, candidate, _ = repository(tmp_path)
+    link = root / ".agents" / "skills" / "linked" / "SKILL.md"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(rule)
+    run(root, "add", ".")
+    run(root, "commit", "-qm", "add skill symlink")
+    revised = dict(candidate["candidates"][0])
+    revision = run(root, "rev-parse", "HEAD").stdout.strip()
+    revised["rule_identity"] = dict(
+        revised["rule_identity"], path=".agents/skills/linked/SKILL.md",
+        git_revision=revision)
+    result = review.review_candidate(revised, root, spec_uri="spec://deploy", area="area:deploy")
+    assert result["status"] == "blocked"
+    assert "rule_source_not_regular_blob" in result["findings"]
+
+
+def test_staged_rule_change_is_rejected_even_when_worktree_is_readable(tmp_path):
+    root, rule, candidate, _ = repository(tmp_path)
+    rule.write_text("# Staged change\n", encoding="utf-8")
+    run(root, "add", rule.relative_to(root).as_posix())
+    result = review.review_candidate(candidate["candidates"][0], root,
+                                     spec_uri="spec://deploy", area="area:deploy")
+    assert result["status"] == "stale"
+    assert "rule_source_index_or_head_mismatch" in result["findings"]
+
+
 def test_candidate_contract_rejects_duplicate_sessions_and_causal_claims():
     candidate = {
         "status": "needs_review", "source_packet_partial": False,
