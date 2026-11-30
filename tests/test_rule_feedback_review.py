@@ -112,6 +112,17 @@ def test_partial_source_packet_is_blocked_before_git_or_map_review(tmp_path):
     assert "candidate_source_packet_partial" in result["findings"]
 
 
+def test_missing_asserted_spec_to_rule_edge_is_unbound(tmp_path):
+    root, _, candidate, _ = repository(tmp_path)
+    (root / ".specmesh" / "memory" / "core.md").write_text("# No asserted edge\n", encoding="utf-8")
+    run(root, "add", ".specmesh/memory/core.md")
+    run(root, "commit", "-qm", "remove asserted rule relation")
+    result = review.review_candidate(candidate["candidates"][0], root,
+                                     spec_uri="spec://deploy", area="area:deploy")
+    assert result["status"] == "unbound"
+    assert "spec_not_found" in result["findings"]
+
+
 def test_stale_historical_hash_and_dirty_worktree_are_rejected(tmp_path):
     root, rule, candidate, _ = repository(tmp_path)
     wrong = dict(candidate["candidates"][0])
