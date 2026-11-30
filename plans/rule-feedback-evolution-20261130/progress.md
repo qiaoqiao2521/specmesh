@@ -4,8 +4,8 @@
 
 Phase 0–3 的实现已分别推送至 AgentTraceMesh 与 SpecMesh 的 `main`。当前状态为 **source delivered / tests not yet executed / not accepted**。用户要求最后统一验收，因此本轮连续推进了候选生成与来源审查，没有在中间阶段停下来请求验收。
 
-- AgentTraceMesh `main`: `8492494b4b43b89bbc122d3ce3272ea70caf0da1`。
-- SpecMesh `main`: `27461fe40b2d9390bcef78ca113e16a1c0eef103`；规范 v1.1.0，独立运行时 v1.3.0。
+- AgentTraceMesh `main`: `8492494b4b43b89bbc122d3ce3272ea70caf0da1`。。
+- SpecMesh `main`: `27461fe40b2d9390bcef78ca113e16a1c0eef103`；规范 v1.1.0，独立运行时 v1.3.0。；规范 v1.1.0，独立运行时 v1.3.0。
 - ControlMesh/T3 未修改。
 
 ## Done
