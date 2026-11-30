@@ -261,7 +261,7 @@ def review_candidate(candidate, repo_root, *, spec_uri, area, new_content=None):
         index = _index_entry(root, path)
         if historical is None or current is None or index is None:
             return fail("stale", "rule_source_not_tracked_at_both_revisions")
-        if current != index:
+        if current["mode"] != index["mode"] or current["oid"] != index["oid"]:
             return fail("stale", "rule_source_index_or_head_mismatch")
         historical_bytes = read_git(root, "cat-file", "-p", historical["oid"])
         current_bytes = read_git(root, "cat-file", "-p", current["oid"])
