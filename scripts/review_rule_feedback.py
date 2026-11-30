@@ -58,6 +58,9 @@ def _literal_rule_path(value):
 
 
 def _candidate_incidents(candidate):
+    if (candidate.get("source_packet_partial") is not False
+            or candidate.get("source_packet_error_count") != 0):
+        raise ValueError("candidate_source_packet_partial")
     if candidate.get("status") != "needs_review":
         raise ValueError("candidate_not_reviewable")
     if candidate.get("rule_identity_verification") != "unverified_claim":
@@ -333,8 +336,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         packet = load_json(args.candidate)
-        if packet.get("schema_version") != SCHEMA or not isinstance(packet.get("candidates"), list):
-            raise ValueError("candidate_packet_schema_invalid")
+        if (packet.get("schema_version") != SCHEMA or not isinstance(packet.get("candidates"), list)
+                or packet.get("partial") is not False):
+            raise ValueError("candidate_packet_schema_invalid_or_partial")
         candidate = next((row for row in packet["candidates"]
                           if isinstance(row, dict) and row.get("id") == args.candidate_id), None)
         if candidate is None:

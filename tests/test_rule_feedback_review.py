@@ -50,7 +50,8 @@ def repository(tmp_path):
     candidate = {
         "schema_version": "history.rule-feedback.v1", "authorization": "context_only",
         "candidates": [{
-            "id": "rf-test", "status": "needs_review", "rule_identity_verification": "unverified_claim",
+            "id": "rf-test", "status": "needs_review", "source_packet_partial": False,
+            "source_packet_error_count": 0, "rule_identity_verification": "unverified_claim",
             "rule_identity": {"repository": "qiaoqiao2521/ops", "path": rule_path,
                               "git_revision": revision, "content_hash": hashlib.sha256(content).hexdigest(),
                               "verification": "unverified_claim", "basis": "agent_declared"},
@@ -116,7 +117,8 @@ def test_stale_historical_hash_and_dirty_worktree_are_rejected(tmp_path):
 
 def test_candidate_contract_rejects_duplicate_sessions_and_causal_claims():
     candidate = {
-        "status": "needs_review", "rule_identity_verification": "unverified_claim",
+        "status": "needs_review", "source_packet_partial": False,
+        "source_packet_error_count": 0, "rule_identity_verification": "unverified_claim",
         "promotion": {"patch_application": False},
         "hypotheses": {"root_cause": "unknown", "causal_attribution": "not_established"},
         "regression": {"status": "not_run"},

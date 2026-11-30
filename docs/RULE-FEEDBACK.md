@@ -21,6 +21,6 @@ The tool independently checks:
 - the current `HEAD`, index and working-tree bytes (all must still match the claimed content);
 - an asserted Map relation from the selected spec to the rule file and a `current` Area Overlay state.
 
-Missing, stale, ambiguous, generated, untracked, symlink, conflicting or unbound sources fail closed. The candidate remains unverified as to causality and rule effectiveness.
+Missing, stale, ambiguous, generated, untracked, symlink, conflicting, partial or unbound sources fail closed. A partial TraceMesh packet cannot be promoted into a review result. The candidate remains unverified as to causality and rule effectiveness.
 
 To preview a replacement authored separately, add `--new-content /path/to/revised-SKILL.md`. SpecMesh uses the existing `SpecMeshService.propose_update()` and returns a unified diff with `applied=false`. It never writes the target file, changes `SPEC.md`, promotes the candidate or updates a release.
