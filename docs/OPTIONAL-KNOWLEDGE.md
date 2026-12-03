@@ -24,3 +24,16 @@
 有实际需求的项目可在自己的 Agent 入口采用同类约定，由其所有者决定知识来源。未采用者仍能独立读取、交接和发行；不批量改模板，不要求安装 Obsidian、CM、History、索引服务或模型。远端 worker 可接收规划 Agent 选定的简短非敏感引用，不依赖本机路径存在。
 
 本次验收检查的是文件入口、链接、检索与来源归属；这些文档本身不证明某个宿主会自动注入上下文。运行时功能没有新增，也没有重新发行安装包。
+
+## Optional worker brief (Fleet-inspired)
+
+The [Fleet workspace-memory skill](https://github.com/geyonder/dsh-superagent-fleet/tree/48830511e9f596f58a8222d7baf8894af796b793/skills/workspace-memory) motivates a small, progressive reading surface, not a new memory store. After selecting a task and obtaining a project-state JSON using the existing SpecMesh interface, render it with:
+
+```sh
+python3 scripts/worker_brief.py < state.json
+python3 -m unittest discover -s scripts -p test_worker_brief.py
+```
+
+This is a derived, optional view (at most 60 lines), not authorization to execute and not a current-revision check of the working tree. It preserves source locators and explicit omissions, excludes history episodes, and returns 3 for unresolved selection or inconsistent recorded heads, 2 for invalid input. Recheck the actual source and existing handoff before acting. Do not create a parallel .memory store, auto-upload the result or inject personal memories. No new runtime dependency, host installation or mobile dashboard is required.
+
+Validation: four isolated Python unittest cases passed for the renderer; full repository tests and live AGY/Codex/DSH host use are not verified. This script is an original implementation of the bounded-reading concept, not an upstream runtime import.
