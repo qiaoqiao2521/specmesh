@@ -540,6 +540,23 @@ def tokenize(text: str) -> list[str]:
     return TOKEN_RE.findall(text)
 
 
+def _query_terms(query: str | None) -> set[str]:
+    # TOKEN_RE keeps identifiers intact. Exclude punctuation and bare separators,
+    # not identifiers such as prepare_task or _load_state.
+    return {t.casefold() for t in tokenize(query or "") if any(c.isalnum() for c in t)}
+
+
+def _exact_match(node, terms):
+    if not terms:
+        return False
+    name = node["name"]
+    if node["kind"] == "file":
+        name = PurePosixPath(name).stem
+    elif node["kind"] == "symbol":
+        name = name.rsplit(".", 1)[-1]
+    return name.casefold() in terms
+
+
 def _rank(graph: dict[str, object], query: str | None) -> dict[str, float]:
     node_ids = [node["id"] for node in graph["nodes"]]
     if not node_ids:
@@ -555,10 +572,13 @@ def _rank(graph: dict[str, object], query: str | None) -> dict[str, float]:
             adjacency[source].add(target)
             adjacency[target].add(source)
 
-    query_terms = {term.casefold() for term in tokenize(query or "") if term.isalnum()}
+    query_terms = _query_terms(query)
+    exact = set()
     weights: dict[str, float] = {}
     for node in graph["nodes"]:
         haystack = f"{node['id']} {node['name']} {node['kind']}".casefold()
+        if _exact_match(node, query_terms):
+            exact.add(node["id"])
         hits = sum(1 for term in query_terms if term in haystack)
         weights[node["id"]] = float(1 + hits * 8) if query_terms else 1.0
     total = sum(weights.values())
@@ -578,6 +598,10 @@ def _rank(graph: dict[str, object], query: str | None) -> dict[str, float]:
             for target in targets:
                 next_scores[target] += share
         scores = next_scores
+    # Keep an explicitly named symbol/file ahead of high-degree neighbours.
+    # The PageRank scores (unit total mass) still order each tier.
+    for node_id in exact:
+        scores[node_id] += 1.0
     return scores
 
 
@@ -680,7 +704,7 @@ def select_view(graph: dict[str, object], budget: int, query: str | None = None)
     injectable = _injectable_areas(graph)
     gated_nodes = _gated_memory_nodes(graph, injectable)
     resolution = (graph.get("source_state") or {}).get("area_resolution") or {}
-    query_terms = {term.casefold() for term in tokenize(query or "") if term.isalnum()}
+    query_terms = _query_terms(query)
     # The section is built before nodes so its tokens can be reserved; nodes
     # would otherwise consume the whole budget and starve the area guidance.
     section, area_ids = _select_areas(resolution, query_terms, min(budget // 3, budget - header_tokens))
@@ -697,31 +721,64 @@ def select_view(graph: dict[str, object], budget: int, query: str | None = None)
                 configurations[edge["from"]].add(edge["to"])
     selected: set[str] = set()
     selected_nodes: list[dict[str, object]] = []
-    for node in nodes:
-        if node["id"] in gated_nodes or node["id"] in selected:
-            continue
-        bundle = [node] + [by_id[target] for target in sorted(configurations.get(node["id"], ()))
-                           if target in by_id and target != node["id"]
-                           and target not in selected and target not in gated_nodes]
-        line = "".join(f"- {item['id']} [{item['kind']}; {item['authority']}]\n" for item in bundle)
-        if len(tokenize(output + line)) > budget - section_tokens:
-            continue
-        output += line
-        selected.update(item["id"] for item in bundle)
-        selected_nodes.extend(bundle)
-    output += section
-    selected_edges: list[dict[str, object]] = []
-    for edge in graph["edges"]:
-        scope = edge.get("scope")
-        if scope is not None and scope not in injectable:
-            continue
-        if edge["from"] not in selected or edge["to"] not in selected:
-            continue
+    node_lines = {n["id"]: f"- {n['id']} [{n['kind']}; {n['authority']}]\n" for n in nodes}
+    # Each line ends with whitespace, so token costs are additive.
+    costs = {key: len(tokenize(line)) for key, line in node_lines.items()}
+    available = budget - header_tokens - section_tokens
+    used = 0
+
+    def add_nodes(ids, limit):
+        nonlocal used
+        bundle = dict.fromkeys(key for item in ids
+                               for key in (item, *sorted(configurations.get(item, ())))
+                               if key not in selected and key in by_id and key not in gated_nodes)
+        cost = sum(costs[key] for key in bundle)
+        if used + cost > limit:
+            return False
+        selected.update(bundle)
+        selected_nodes.extend(by_id[key] for key in bundle)
+        used += cost
+        return True
+
+    # Leave space for relationships before filling in less relevant names.
+    # Give exact focus matches first claim even with a very small budget.
+    rank = {n["id"]: i for i, n in enumerate(nodes)}
+    exact = {n["id"] for n in nodes if _exact_match(n, query_terms)}
+    for key in rank:
+        if key not in gated_nodes and key not in selected:
+            add_nodes([key], available if key in exact else available * 3 // 5)
+
+    def edge_priority(edge):
+        a, b = sorted((rank[edge["from"]], rank[edge["to"]]))
+        direct = edge["from"] in exact or edge["to"] in exact
+        reviewed = query and edge["provenance"] == "asserted" and (
+            edge["from"] in selected or edge["to"] in selected)
+        # Include definitions for all named symbols before a popular symbol's
+        # callers. Keep relevant reviewed navigation ahead of incidental imports.
+        return not direct, not reviewed, direct and edge["relation"] != "defines", a, b, edge_key(edge)
+
+    eligible = [e for e in graph["edges"]
+                if (e.get("scope") is None or e["scope"] in injectable)
+                and all(k in rank and k not in gated_nodes for k in (e["from"], e["to"]))]
+    selected_edges, edge_lines = [], []
+    for edge in sorted(eligible, key=edge_priority):
         line = f"  {edge['from']} -{edge['relation']}-> {edge['to']} ({edge['provenance']})\n"
-        if len(tokenize(output + line)) > budget:
-            break
-        output += line
+        # Admit the line and both endpoints together. A long edge must not
+        # prevent a shorter one from fitting later in the same selection.
+        cost = len(tokenize(line))
+        if used + cost > available or not add_nodes((edge["from"], edge["to"]), available - cost):
+            continue
         selected_edges.append(edge)
+        edge_lines.append(line)
+        used += cost
+
+    # A sparse or disconnected graph gives the unused space back to nodes.
+    for node in nodes:
+        key = node["id"]
+        if key not in selected and key not in gated_nodes:
+            add_nodes([key], available)
+    selected_nodes.sort(key=lambda node: rank[node["id"]])
+    output += "".join(node_lines[n["id"]] for n in selected_nodes) + section + "".join(edge_lines)
     return {"mode": mode, "query": query or None, "budget_tokens": budget,
             "node_ids": [node["id"] for node in selected_nodes],
             "edge_keys": [edge_key(edge) for edge in selected_edges], "area_ids": area_ids,

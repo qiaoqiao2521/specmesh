@@ -161,15 +161,16 @@ class MapV0Tests(unittest.TestCase):
         self.assertLessEqual(len(map_v0.tokenize(focus_view)), 80)
         self.assertIn("code://src/app.py#normalize", focus_view)
 
-    def test_structured_selection_preserves_existing_global_and_focus_text(self):
+    def test_structured_selection_preserves_global_and_focus_text_with_edges(self):
         graph = map_v0.build_graph(self.root)
-        cases = [(120, None, ["code://src/app.py", "code://src/helper.py", "code://tests/test_app.py",
-                              "code://src/helper.py#helper", "code://src/app.py#normalize", "spec://demo",
-                              "code://src/helper.py#Session"]),
-                 (80, "normalize test", ["code://src/app.py", "code://tests/test_app.py",
-                                         "code://src/app.py#normalize", "code://src/helper.py"])]
+        cases = [
+            (120, None, ["code://src/app.py", "code://src/helper.py", "code://tests/test_app.py",
+                         "code://src/helper.py#helper", "code://src/app.py#normalize"], "imports", "code://src/helper.py"),
+            (80, "normalize test", ["code://src/app.py#normalize", "code://src/app.py"],
+             "defines", "code://src/app.py#normalize"),
+        ]
         by_id = {node["id"]: node for node in graph["nodes"]}
-        for budget, query, expected_ids in cases:
+        for budget, query, expected_ids, relation, target in cases:
             with self.subTest(query=query):
                 selection = map_v0.select_view(graph, budget, query)
                 expected = "# SpecMesh Map v0 (" + ("focus" if query else "global") + ")\n"
@@ -178,13 +179,51 @@ class MapV0Tests(unittest.TestCase):
                 expected += f"source: {graph['source_fingerprint']}\n"
                 expected += "".join(f"- {key} [{by_id[key]['kind']}; {by_id[key]['authority']}]\n" for key in expected_ids)
                 self.assertEqual(selection["node_ids"], expected_ids)
-                self.assertEqual(selection["edges"], [])
+                expected += f"  code://src/app.py -{relation}-> {target} (derived)\n"
+                self.assertEqual(selection["edges"], [{
+                    "from": "code://src/app.py", "to": target, "relation": relation, "provenance": "derived",
+                }])
+                self.assertLessEqual(selection["token_count"], budget)
                 self.assertEqual(selection["text"], expected)
                 self.assertEqual(map_v0.render_view(graph, budget, query), expected)
         full = map_v0.select_view(graph, 1000, "normalize")
         self.assertEqual(full["edge_keys"], [map_v0.edge_key(edge) for edge in full["edges"]])
         self.assertTrue(any(edge["provenance"] == "asserted" for edge in full["edges"]))
         self.assertTrue(any(edge["provenance"] == "derived" for edge in full["edges"]))
+
+    def test_identifier_focus_keeps_both_definitions_in_a_busy_graph(self):
+        self._write("src/start_task.py", "def prepare_task(): return 1\n")
+        self._write("src/cases.py", "def recall_cases(): return 2\n")
+        for i in range(50):
+            self._write(f"caller{i}.py", "from src.cases import recall_cases\nrecall_cases()\n")
+        graph = map_v0.build_graph(self.root)
+        wanted = {"code://src/start_task.py#prepare_task", "code://src/cases.py#recall_cases"}
+        for budget in (250, 800, 1400):
+            view = map_v0.select_view(graph, budget, "RECALL_CASES() prepare_task")
+            self.assertEqual(set(view["node_ids"][:2]), wanted)
+            self.assertTrue(wanted <= {e["to"] for e in view["edges"] if e["relation"] == "defines"})
+            self.assertTrue(all(e["from"] in view["node_ids"] and e["to"] in view["node_ids"]
+                                for e in view["edges"]))
+            self.assertEqual(view["token_count"], len(map_v0.tokenize(view["text"])))
+            self.assertLessEqual(view["token_count"], budget)
+        self.assertEqual(map_v0._query_terms("__... _IO_2, 变量_名"), {"_io_2", "变量_名"})
+        self.assertEqual(map_v0.select_view(graph, 100, "start_task")["node_ids"][0], "code://src/start_task.py")
+
+    def test_skips_oversized_edge_and_keeps_later_shorter_relationship(self):
+        ids = ["code://a", "code://b", "code://c"]
+        nodes = [dict(id=i, kind="file", name=i[7:], authority="derived") for i in ids]
+        edges = [dict(relation="defines", provenance="derived", **{"from": ids[0], "to": ids[1]}),
+                 dict(relation="imports", provenance="derived", **{"from": ids[0], "to": ids[2]})]
+        edges[0]["relation"] = "long-" * 200
+        graph = dict(nodes=nodes, edges=edges, source_fingerprint="fixture")
+        with patch.object(map_v0, "_rank", return_value=dict(zip(ids, [.5, .3, .2]))):
+            view = map_v0.select_view(graph, 120)
+        self.assertEqual(view["edges"], [edges[1]])
+        self.assertEqual(view["edge_keys"], [map_v0.edge_key(edges[1])])
+        edges[1]["scope"] = "area:inactive"
+        self.assertEqual(map_v0.select_view(graph, 120)["edges"], [])
+        graph["edges"] = []
+        self.assertEqual(len(map_v0.select_view(graph, 52)["nodes"]), 3)
 
     def test_selection_rejects_budget_too_small_for_source_and_query(self):
         graph = map_v0.build_graph(self.root)
