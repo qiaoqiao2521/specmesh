@@ -1,8 +1,28 @@
 # SpecMesh
 
-SpecMesh 是一套轻量的项目连续性规范，帮助人和 Agent 跨会话、跨工具、跨时间渐进恢复项目认知。
+**把上一轮工作的真实约束交给下一位人或 Agent，而不是靠一句「继续」。**
 
-它不接管开发流程，也不规定 Agent 如何实现任务。它只定义：项目应保留哪些记忆、放在哪里，以及下一个接手者如何从少量入口逐层读取它们。
+SpecMesh 是一套轻量、以 Markdown 为基础并可配合 Git 的项目连续性规范。通过少量渐进链接恢复项目意图、设计取舍、验收条件和唯一下一步；可选的独立 Python 工具链进一步检查当前文件、交接范围与修订是否一致，并生成可浏览的架构图。无需安装 ControlMesh、History、Orca 或后台服务。
+
+[快速开始](#开始) · [实际交接对照](https://github.com/qiaoqiao2521/specmesh/blob/main/docs/HANDOFF-DEMO.md) · [规范 v1.1.0](SPEC.md) · [Architecture Explorer](https://github.com/qiaoqiao2521/specmesh/blob/main/docs/ARCHITECTURE-EXPLORER.md) · [独立运行时](#independent-runtime-v130) · [MIT](LICENSE)
+
+## 为什么需要它：同一个 Git HEAD，也可能漏掉真实需求
+
+一个合成案例：导出批次上限已经确定为 `max_batch=20`，但记录在尚未提交的任务文件里。另一位 Agent 只收到一句“继续”，即使 clone 出来的提交号完全相同，也找不到这份约束。
+
+| 普通 Git 交接 | SpecMesh 交接 |
+| --- | --- |
+| HEAD 相同，但批准值文件丢失 | 交接包记录任务范围、唯一下一步、文件内容与 SHA-256 |
+| 接手者可能误用默认值 | 独立复核返回 `blocked` / `dirty_file_missing`，退出码 3 |
+| 只比较提交无法发现缺文件 | 明确补齐原文件后复核为 `ready`，退出码 0 |
+
+以上结果来自隔离的真实 CLI 运行，不是手绘界面或性能宣称。用 Python 3.11+、Git 和支持的 POSIX 环境在本仓源码根目录复现，不需联网、模型账号或真实业务数据：
+
+```sh
+bash docs/examples/handoff_demo.sh
+```
+
+[查看完整实测输出与边界 →](https://github.com/qiaoqiao2521/specmesh/blob/main/docs/HANDOFF-DEMO.md)（交接可用不代表功能实现或任务验收通过。）
 
 ## 开始
 
