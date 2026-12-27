@@ -74,7 +74,7 @@ tests/test_handoff.py e91aa2c0ad6186decae6a232880829696e0a2be9d947057dded122e7a8
 ```
 
 原 AGY conversation：`d273fe58-78ea-4a0a-98ce-f8d0721f742b`。
-局部日志 `/home/muqiao/.gemini/antigravity-cli/log/cli-20260915_021407.log`
+局部日志 `~/.gemini/antigravity-cli/log/cli-20260915_021407.log`
 第 228 行记载 02:44:15 `print timeout after 30m0s with turn in progress`，
 随后 stream 完成、Language server shutting down。原 db/lock 无 lsof 持有者，
 db 的末次写入仍为 02:44:15；旧 exec 句柄已失效。未把其他 AGY 进程视为本任务仍在执行，

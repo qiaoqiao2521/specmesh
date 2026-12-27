@@ -44,7 +44,7 @@ def repository(tmp_path):
     (root / "SPEC.md").write_text("# Deploy\n", encoding="utf-8")
     run(root, "add", ".")
     run(root, "commit", "-qm", "initial")
-    run(root, "remote", "add", "origin", "https://github.com/qiaoqiao2521/ops.git")
+    run(root, "remote", "add", "origin", "https://github.com/example-org/ops.git")
     revision = run(root, "rev-parse", "HEAD").stdout.strip()
     content = rule.read_bytes()
     candidate = {
@@ -52,7 +52,7 @@ def repository(tmp_path):
         "candidates": [{
             "id": "rf-test", "status": "needs_review", "source_packet_partial": False,
             "source_packet_error_count": 0, "rule_identity_verification": "unverified_claim",
-            "rule_identity": {"repository": "qiaoqiao2521/ops", "path": rule_path,
+            "rule_identity": {"repository": "example-org/ops", "path": rule_path,
                               "git_revision": revision, "content_hash": hashlib.sha256(content).hexdigest(),
                               "verification": "unverified_claim", "basis": "agent_declared"},
             "independent_incident_count": 2,

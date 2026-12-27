@@ -2,8 +2,8 @@
 
 ## Baseline
 
-- Repository: `/home/muqiao/桌面/obsidian/my-programming-world/编程/SpecMesh`
-- Remote: `https://github.com/muqiao215/specmesh.git`
+- Repository: https://github.com/qiaoqiao2521/specmesh
+- Remote: `https://github.com/qiaoqiao2521/specmesh.git`
 - Branch/HEAD: `main` / `a2697ae18a16af8ab4ad7e4834849fa17d4790a2`
 - Worktree was clean before the spike.
 - The repository currently contains only the canonical specification, README, license, and templates; no executable Map implementation exists.

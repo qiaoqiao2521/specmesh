@@ -2,3 +2,15 @@
 __pycache__/
 *.pyc
 /dist/
+*.log
+*.lock
+!package-lock.json
+!npm-shrinkwrap.json
+!uv.lock
+!poetry.lock
+!yarn.lock
+!Cargo.lock
+!Pipfile.lock
+!composer.lock
+*.bak
+*.bak-*

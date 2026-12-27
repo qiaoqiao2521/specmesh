@@ -33,9 +33,9 @@ this independently usable candidate interface.
 
 ## Current
 
-Consistent document/Git inspection is published in [v1.2.1](https://github.com/muqiao215/specmesh/releases/tag/v1.2.1)
+Consistent document/Git inspection is published in [v1.2.1](https://github.com/qiaoqiao2521/specmesh/releases/tag/v1.2.1)
 at `5fab9f0f824352ef6d32b72cc8a31050e6499b5f`. Python 3.11/3.12
-[CI 34642616803](https://github.com/muqiao215/specmesh/actions/runs/34642616803) passed.
+[CI 34642616803](https://github.com/qiaoqiao2521/specmesh/actions/runs/34642616803) passed.
 The local release tag and remote tag agree; installed normative SPEC.md matches byte-for-byte.
 Discovery uses captured PROJECT
 bytes, all present/missing selected files and task directories are revalidated, and descriptor

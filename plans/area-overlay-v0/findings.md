@@ -72,8 +72,8 @@ Map v0 已经落地，Area Overlay 是最小且自然的下一步；其余证据
 
 ## Desktop entry
 
-- 已创建 `/home/muqiao/桌面/SpecMesh` 符号链接。
-- 链接解析到 canonical repository：`/home/muqiao/桌面/obsidian/my-programming-world/编程/SpecMesh`。
+- 已创建本地工作区符号链接。
+- 链接解析到 canonical repository 根目录。
 - 通过该链接执行 `git rev-parse --show-toplevel` 返回同一仓库路径。
 
 ## Review-fix round — 2026-09-06 评审修复

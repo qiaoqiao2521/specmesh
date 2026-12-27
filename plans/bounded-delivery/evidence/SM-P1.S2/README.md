@@ -12,7 +12,7 @@ The candidate implements `specmesh.handoff.v1`, explicit `--handoff json|text`, 
 
 ## Input baseline and entering state
 
-- Repository: `/home/muqiao/桌面/obsidian/my-programming-world/编程/SpecMesh`
+- Repository: https://github.com/qiaoqiao2521/specmesh
 - Branch / full HEAD: `main` / `d393c548a2a58989d65e6cdbd60a36e9a81a444f`
 - SPEC.md SHA-256: `5ba5820f1d6ab67b6977520dd0cb2be6e02bbe7b45ce077de1eb35743f8d80ca`
 - Entering dirty files before S2 implementation:

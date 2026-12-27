@@ -17,7 +17,7 @@
 - 62 个本地 Markdown 链接与锚点、两仓 diff 检查通过；独立审查指出的旧规范/当前计划措辞已修正。
 - 本仓 Map v0 已重建并检查为 fresh；仅更新可丢弃缓存，没有改变已审查记忆。
 - `updated`：CapMesh AGENTS 的立项与选型准则、D021 和原清单入口已读回；定向来源、Hook 的静态限制与执行边界进入人工研究，不另写一套 Wiki 选型结论。
-- 规范与模板源码提交 `4a8777a0cb79309a9b0caea7db8b884363a72a0c`、CapMesh 提交 `9d5dde931ad76992a830e2e83c351f79e2dc6922` 已串行推送；官方 API 独立读回两个 main SHA 一致。账号为 qiaoqiao2521，保留 SpecMesh 公开、CapMesh 私有的既有可见性。此收尾记录的提交身份从 Git 历史读取。
+- 规范与模板源码提交 `4a8777a0cb79309a9b0caea7db8b884363a72a0c`、CapMesh 提交 `9d5dde931ad76992a830e2e83c351f79e2dc6922` 已串行推送；官方 API 独立读回两个 main SHA 一致。保留 SpecMesh 公开、CapMesh 私有的既有可见性。此收尾记录的提交身份从 Git 历史读取。
 
 ## Remaining
 

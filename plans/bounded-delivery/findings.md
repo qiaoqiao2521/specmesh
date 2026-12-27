@@ -45,8 +45,8 @@ CM lifecycle、CM 等义适配和三仓组合从必做范围退出，而非测�
 
 2026-09-14 的用户方向：三个既有仓库分别规划；SpecMesh 第一、History 第二、ControlMesh 第三，Ops 暂不管。不使用 Goal，不实施代码，不自动进入下一批。该方向优先于旧跨仓执行顺序。本文记录事实与旧假设，不授予执行权限。
 
-- [下载附件：THREE_PROJECTS_BOUNDED_DELIVERY.md](/home/muqiao/下载/THREE_PROJECTS_BOUNDED_DELIVERY.md)：2026-09-13 的有限交付建议；SHA-256 `fe885b85d69836ecc728204edb810e0ea20b2f2c47bd05e458a8780e276e339c`。
-- [最终要求审计，2026-09-13](/home/muqiao/Documents/Codex/2026-09-06/new-chat/outputs/runtime-convergence/final-requirements-audit-20260913.md)：SHA-256 `f946813661876235569923f8abc4397511cbe422b509a0f80e5e5ad87350a85e`。使用其中 SpecMesh、X-01/X-02、版本与证据边界；不把旧跨仓总比例带入本计划。
+- 下载附件：`THREE_PROJECTS_BOUNDED_DELIVERY.md`（外部记录）：2026-09-13 的有限交付建议；SHA-256 `fe885b85d69836ecc728204edb810e0ea20b2f2c47bd05e458a8780e276e339c`。
+- 最终要求审计，2026-09-13（外部记录 `final-requirements-audit-20260913.md`）：SHA-256 `f946813661876235569923f8abc4397511cbe422b509a0f80e5e5ad87350a85e`。使用其中 SpecMesh、X-01/X-02、版本与证据边界；不把旧跨仓总比例带入本计划。
 - [原机器接口主计划](../independent-plugin-port/task_plan.md)、[原进度及原生 canary](../independent-plugin-port/progress.md)、[原发现](../independent-plugin-port/findings.md) 保留完整历史证据。
 
 外部本机文档链接仅用于追溯，其他机器可能没有同一路径；当前计划的目标、出口、范围及证据摘要已在本仓三文件中写全，独立接手不依赖下载目录、历史库或 CM 可用。
@@ -55,7 +55,7 @@ CM lifecycle、CM 等义适配和三仓组合从必做范围退出，而非测�
 
 | 项目 | 本次观察 |
 |---|---|
-| 仓库 | `/home/muqiao/桌面/obsidian/my-programming-world/编程/SpecMesh` |
+| 仓库 | https://github.com/qiaoqiao2521/specmesh |
 | branch / HEAD | `main` / `d393c548a2a58989d65e6cdbd60a36e9a81a444f` |
 | 工作区 | 规划写入前 `git status --short` 无输出；本轮只按已分配独占范围修改本仓文档 |
 | 规范 | `SPEC.md` SHA-256 `5ba5820f1d6ab67b6977520dd0cb2be6e02bbe7b45ce077de1eb35743f8d80ca`；不改规范正文或全局链接 |
@@ -95,7 +95,7 @@ CM lifecycle、CM 等义适配和三仓组合从必做范围退出，而非测�
 | 附件基线只记录 SpecMesh v1.1.0、35 tests | 审计已核对发行 v1.2.1（`5fab9f0f824352ef6d32b72cc8a31050e6499b5f`）；新增 artifact-requirements 在 main `d393c54`，并有当前 SHA 独立 CI。不得据旧基线从零重做 port/快照 |
 | S1–S3 是附件逻辑标签 | 落地复用 SM-P0.S1、SM-P1.S2、SM-P4.S3；独立发行用 SM-P0.R1，既有父项和子项不重复计分 |
 | 原 SM-P0 状态 planned | 审计确认其 Acceptance 列技术出口已满足；保留 narrow pass，不借此称正式插件/完整流程完成。原表作为旧阶段记录保留，顶部指向新权威状态 |
-| 原 progress 的 commits/remote CI remain | 审计核对 main `d393c54` 已远端同步，独立 [CI 34679645905](https://github.com/muqiao215/specmesh/actions/runs/34679645905) 两种 Python 均成功；该待办已过时，新计划不重跑/重复提交来“完成”它 |
+| 原 progress 的 commits/remote CI remain | 审计核对 main `d393c54` 已远端同步，独立 [CI 34679645905](https://github.com/qiaoqiao2521/specmesh/actions/runs/34679645905) 两种 Python 均成功；该待办已过时，新计划不重跑/重复提交来“完成”它 |
 | 旧 codekit 计划把 propose_update 列为 CLI operation | 当前 [`CODEKIT-INTEGRATION.md`](../../docs/CODEKIT-INTEGRATION.md) 明确它是独立 Python 方法；本计划只引用实际 CLI 支持，不沿用旧命令假设 |
 | 原生两轮 read/reopen 是 Agent 接手成果 | 它是同一原始会话的局部真实读取/回忆证据；不是全新 Agent B、不证明实际任务 diff/独立接受，也不关闭 S3 |
 | 审计原推荐先补三仓链路 | 本次方向改为先独立闭环；CM lifecycle 与三仓组合仍保留开放项，但不阻挡本仓 S1–S3 或独立发行 |
@@ -103,8 +103,8 @@ CM lifecycle、CM 等义适配和三仓组合从必做范围退出，而非测�
 
 ## 已通过基线与尚未覆盖的条件
 
-- **SM-P0 narrow pass**：不依赖 CM、独立 CLI、schema fixtures、有界输入输出；审计在 `/tmp`、精简环境、Python `-I -B` 下验证 capabilities 与 prepare_handoff，并核对当前 SHA 独立 CI。依据 [原验收定义](../independent-plugin-port/task_plan.md)、[独立 CLI 回归](../../tests/test_machine_port.py)、[CI](https://github.com/muqiao215/specmesh/actions/runs/34679645905)。S1 增加的是完整状态语义输出，不重新计算这项通过。
-- **SM-P1 declared POSIX pass**：dirty content、HEAD/index、原子替换、symlink/FIFO/oversize 与缺失文档变化都在 snapshot 范围内重验；见 [回归](../../tests/test_machine_port.py)、[发布 v1.2.1](https://github.com/muqiao215/specmesh/releases/tag/v1.2.1) 与 [发布记录](../independent-plugin-port/progress.md)。这不是全工作区事务快照，也不证明另一 worktree 有未提交内容。S2 必须说明所覆盖文件及 dirty 交接语义。
+- **SM-P0 narrow pass**：不依赖 CM、独立 CLI、schema fixtures、有界输入输出；审计在 `/tmp`、精简环境、Python `-I -B` 下验证 capabilities 与 prepare_handoff，并核对当前 SHA 独立 CI。依据 [原验收定义](../independent-plugin-port/task_plan.md)、[独立 CLI 回归](../../tests/test_machine_port.py)、[CI](https://github.com/qiaoqiao2521/specmesh/actions/runs/34679645905)。S1 增加的是完整状态语义输出，不重新计算这项通过。
+- **SM-P1 declared POSIX pass**：dirty content、HEAD/index、原子替换、symlink/FIFO/oversize 与缺失文档变化都在 snapshot 范围内重验；见 [回归](../../tests/test_machine_port.py)、[发布 v1.2.1](https://github.com/qiaoqiao2521/specmesh/releases/tag/v1.2.1) 与 [发布记录](../independent-plugin-port/progress.md)。这不是全工作区事务快照，也不证明另一 worktree 有未提交内容。S2 必须说明所覆盖文件及 dirty 交接语义。
 - **SM-P2 partial**：CM 可选 adapter、task-start/handoff/unknown-closeout 与三处契约镜像已有证据；CM required lifecycle/外部 closeout 尚未全关闭。原计划留作可选后续，不修改 CM 源码，不纳入独立可用版 4 个单元。
 - **SM-P3 partial**：`verify_closeout` 不接受自签 passed 为外部验收，缺少可信 reviewer/evidence identity 全闭环。S2/S3 只建立当前受控独立任务所需的明确证据责任，不宣称通用外部验证器/所有宿主完成。
 - **SM-P4 partial**：历史 same-session canary 保留于 [progress](../independent-plugin-port/progress.md)；S3 专验全新 B、真实结果、保留 dirty 与拒绝过期/取消。跨 provider/device 旧矩阵仍不在本轮独立版完成声明内。

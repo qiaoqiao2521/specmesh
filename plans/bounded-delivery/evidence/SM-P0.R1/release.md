@@ -5,8 +5,8 @@ Status: release/install observed; final independent acceptance pending.
 ## Identity chain
 
 - Source commit/tag: 0bfdfd1d4c79bdefc5926b87877253e69a6f93a7, v1.3.0；远端main与tag已核对。
-- CI: https://github.com/muqiao215/specmesh/actions/runs/34896336208 — 对应上述SHA，Python3.11/3.12两job success。
-- Release: https://github.com/muqiao215/specmesh/releases/tag/v1.3.0 — 非draft、非prerelease；ZIP与SHA256SUMS两asset uploaded。
+- CI: https://github.com/qiaoqiao2521/specmesh/actions/runs/34896336208 — 对应上述SHA，Python3.11/3.12两job success。
+- Release: https://github.com/qiaoqiao2521/specmesh/releases/tag/v1.3.0 — 非draft、非prerelease；ZIP与SHA256SUMS两asset uploaded。
 - ZIP SHA256: 5656c29e993a8bf521fb3d70fb93839bbcd787f7adc1d433d64633c7635db844。
 - Manifest: version1.3.0，candidate=false，dirty_paths=[]，29files，source_identity 3a2a3fb2be89c36f808907781b072639e6f9ca267653a4b37a492d356b96ed03。
 - Python3.11/3.12各自从精确提交构建ZIP，cmp逐字节一致。GitHub asset digest与本地SHA一致。
@@ -16,9 +16,9 @@ Status: release/install observed; final independent acceptance pending.
 
 首次安装前确认用户没有.local/bin/specmesh或.local/share/specmesh，不覆盖旧入口。
 
-- 运行时：/home/muqiao/.local/share/specmesh/releases/1.3.0
+- 运行时：`<install-root>/.local/share/specmesh/releases/1.3.0`
 - 保留回退演练基线：releases/1.3.0rc1-baseline（本任务旧candidate，不冒称v1.2.1正式发行升级已验收）。
-- 入口：/home/muqiao/.local/bin/specmesh，隔离Python加载/home/muqiao/.local/share/specmesh/current。
+- 入口：`<install-root>/.local/bin/specmesh`，隔离Python加载`<install-root>/.local/share/specmesh/current`。
 - 实际切换：rc1 → 1.3.0 → rc1 → 1.3.0，每次--version正确，最终current指向releases/1.3.0。
 - 安装目录29/29完整性通过；Python3.11/3.12 smoke均通过并显示实际版本化安装目录，而非源码checkout。
 

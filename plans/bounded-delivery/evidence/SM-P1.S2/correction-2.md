@@ -3,7 +3,7 @@
 用户明确要求“继续 agy 对话，打回继续改”。继续原 conversation
 d273fe58-78ea-4a0a-98ce-f8d0721f742b，原 S2，不重命名、不重置次数。
 保持原配置模型和权限模式，不跳过权限、不递归代理、不自动开启第3轮。
-仓库绝对路径：/home/muqiao/桌面/obsidian/my-programming-world/编程/SpecMesh。
+仓库：https://github.com/qiaoqiao2521/specmesh。
 
 先读同目录 review-2.md、review-1.md、原 S2 冻结验收清单。第1轮留下不完整候选，
 原进程已结束但没有完整修正交付；不要依赖旧89/89日志或进程 SUCCESS 来认为通过。

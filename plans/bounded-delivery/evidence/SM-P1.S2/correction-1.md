@@ -2,7 +2,7 @@
 
 用户已要求主动依序推进，收到审查问题后由 AGY 修正再交独立复验，无需重复派发批准。
 你继续原 conversation d273fe58-78ea-4a0a-98ce-f8d0721f742b、原 S2 卡，不重命名或重置次数。
-仓库绝对路径：/home/muqiao/桌面/obsidian/my-programming-world/编程/SpecMesh。
+仓库：https://github.com/qiaoqiao2521/specmesh。
 run_command 初始 cwd 可能是 scratch，所有命令显式 cd 本仓。保持配置模型，不跳过权限。
 
 先读同目录 review-1.md，保留首次候选/测试日志，记录修正前相关文件 hash 和 diff。

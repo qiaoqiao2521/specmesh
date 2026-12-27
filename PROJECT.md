@@ -41,7 +41,7 @@ v1.3.0已正式发行，源码/tag为0bfdfd1d4c79bdefc5926b87877253e69a6f93a7；
 
 S1累计尝试3；S2累计实现尝试5；S3全新AGY B调用1、修正0，真实产物和dirty保留获独立接受；R1修正1。费用unknown，已知S3 token字段及全部失败记录保留在[活动交付记录](plans/bounded-delivery/progress.md)。
 
-[Release](https://github.com/muqiao215/specmesh/releases/tag/v1.3.0) · [最终验收](plans/bounded-delivery/evidence/SM-P0.R1/acceptance.md)。后续文档收口提交不改变已发布源码/tag身份。
+[Release](https://github.com/qiaoqiao2521/specmesh/releases/tag/v1.3.0) · [最终验收](plans/bounded-delivery/evidence/SM-P0.R1/acceptance.md)。后续文档收口提交不改变已发布源码/tag身份。
 
 ## Current Priority
 

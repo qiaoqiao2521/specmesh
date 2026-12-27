@@ -44,4 +44,4 @@ Keep SPEC.md backward compatible unless a separately reviewed normative release 
 
 Next: follow [bounded-delivery](../bounded-delivery/task_plan.md): independent S2 acceptance → real fresh-Agent S3 → standalone R1. No CM host adoption or cross-repository release is required. Unknown closeout still cannot become verified merely through structural checks.
 
-Historical references only (not dependencies): [CM lifecycle](https://github.com/muqiao215/ControlMesh/blob/main/plans/runtime-convergence/task_plan.md), [Viewer evidence](https://github.com/muqiao215/Codex-Claude-History-Viewer/blob/main/plans/agent-handoff-service/task_plan.md). The earlier 57 standalone / 9 paired checks remain historical results, not current acceptance.
+Historical references only (not dependencies): `ControlMesh` lifecycle plan, `Codex-Claude-History-Viewer` evidence plan. The earlier 57 standalone / 9 paired checks remain historical results, not current acceptance.
